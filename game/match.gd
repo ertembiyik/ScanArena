@@ -56,15 +56,14 @@ var scan_status := ""
 var scan_thread := Thread.new()
 var _eye := Runner.EYE
 var _eye_step := Vector3.ZERO
+var _budget := preload("res://frame_budget.gd").new()
+var _refresh := 60.0
 
 
 func _ready() -> void:
 	if mobile:
-		# Keep the HUD native while limiting the 3D pass on high-density displays.
-		var window := get_window()
-		window.scaling_3d_scale = minf(
-			1.0, sqrt(2560000.0 / maxi(1, window.size.x * window.size.y))
-		)
+		_refresh = clampf(DisplayServer.screen_get_refresh_rate(), 60.0, 120.0)
+		_apply_budget()
 	add_child(arena)
 	add_child(arcade)
 	_roster(false)
@@ -158,6 +157,8 @@ func import_scan(path: String, play_after := false) -> void:
 
 func _exit_tree() -> void:
 	get_viewport().disable_3d = false
+	if mobile:
+		get_viewport().use_occlusion_culling = false
 	if review:
 		arena.free()
 	if scan_thread.is_started():
@@ -317,6 +318,12 @@ func _change(next: Phase) -> void:
 	glove.visible = arcade.visible and runners[0].charge > 0
 	arena.visible = next in [Phase.ENTRY, Phase.PLAY, Phase.PAUSED, Phase.RESULT]
 	get_viewport().disable_3d = not arena.visible and next != Phase.REVIEW
+	if mobile:
+		_budget.reset()
+		get_viewport().use_occlusion_culling = (
+			arena is Home and arena.visible and next != Phase.ENTRY
+		)
+		_apply_budget()
 	if arena.reflections:
 		arena.reflections.set_process(arena.visible and next != Phase.PAUSED)
 	if next == Phase.TITLE:
@@ -639,7 +646,18 @@ func _look(delta: Vector2) -> void:
 	camera.rotation.x = clampf(camera.rotation.x - delta.y, -1.15, 1.15)
 
 
-func _process(_dt: float) -> void:
+func _apply_budget() -> void:
+	var window := get_window()
+	window.scaling_3d_scale = _budget.scale_for(window.size)
+	if arena.reflections:
+		arena.reflections.interval = 1 if _budget.level == 0 else 2 if _budget.level == 1 else 3
+
+
+func _process(dt: float) -> void:
+	if mobile and phase == Phase.PLAY:
+		_refresh = maxf(_refresh, minf(120.0, Engine.get_frames_per_second()))
+		if _budget.sample(dt, _refresh):
+			_apply_budget()
 	if mobile and phase == Phase.PLAY and runners[0].charge > 0 and not _eye_step.is_zero_approx():
 		var fraction := Engine.get_physics_interpolation_fraction()
 		camera.position = _eye - (runners[0].global_basis.inverse() * _eye_step) * (1.0 - fraction)

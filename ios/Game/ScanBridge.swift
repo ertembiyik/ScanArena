@@ -57,7 +57,35 @@ private final class ScanBridge {
         source.setCancelHandler { close(descriptor) }
         source.activate()
         listener = source
+        publishThermalState()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(thermalStateChanged(_:)),
+            name: ProcessInfo.thermalStateDidChangeNotification,
+            object: nil,
+        )
         setenv("SCANARENA_INBOX", inbox.path(percentEncoded: false), 1)
+    }
+
+    @objc
+    private nonisolated func thermalStateChanged(_: Notification) {
+        publishThermalState()
+    }
+
+    private nonisolated func publishThermalState() {
+        let state =
+            switch ProcessInfo.processInfo.thermalState {
+            case .nominal: "nominal"
+            case .fair: "fair"
+            case .serious: "serious"
+            case .critical: "critical"
+            @unknown default: "unknown"
+            }
+        do {
+            try state.write(to: inbox.appending(path: "thermal"), atomically: true, encoding: .utf8)
+        } catch {
+            NSLog("Could not publish thermal state: %@", error.localizedDescription)
+        }
     }
 
     private func receive() {

@@ -3,6 +3,7 @@ shader_type spatial;
 varying vec2 water;
 void vertex() {
 	water = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz;
+	reflected_position = project_floor(water);
 }
 vec2 ripple(vec2 p,vec2 axis,float k,float t) {
 	return axis*cos(k*dot(axis,p)+t);
@@ -18,7 +19,7 @@ void fragment(){
 	float grout=smoothstep(.43,.5,max(tiles.x,tiles.y));
 	float edge=smoothstep(.0,4.,min(min(-16.-water.x,water.x+48.),min(water.y-1.,31.-water.y)));
 	ALBEDO=mix(vec3(.04,.31,.25),vec3(.008,.253,.246),edge)*(1.-fresnel)*(1.+.15*grout);
-	EMISSION=mirrored(SCREEN_UV,w*.018,0.4)*fresnel;
+	EMISSION=mirrored(w*.018,0.4)*fresnel;
 	ROUGHNESS=.095;
 	SPECULAR=.22;
 }

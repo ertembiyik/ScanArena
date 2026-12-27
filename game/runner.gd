@@ -64,6 +64,9 @@ func setup(index: int, color: Color) -> void:
 		model = Athlete.new()
 		add_child(model)
 		model.setup(color, slot)
+		if OS.has_feature("mobile"):
+			for part in model.find_children("*", "MeshInstance3D", true, false):
+				part.layers = 2
 		shadow = MeshInstance3D.new()
 		var plane := PlaneMesh.new()
 		plane.size = Vector2(1.5, 1.2)

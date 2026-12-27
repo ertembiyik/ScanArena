@@ -72,6 +72,9 @@ static func lamp(
 	light.omni_range = reach
 	light.light_specular = 0.18
 	light.shadow_enabled = shadows
+	if OS.has_feature("mobile"):
+		# Keep moving players out of the room lamps' cached shadow maps.
+		light.shadow_caster_mask = 1
 	light.shadow_blur = 1.65
 	light.shadow_normal_bias = 0.4
 	room.add_child(light)
@@ -139,6 +142,8 @@ static func finish(room, floor_mat: ShaderMaterial, walls: ShaderMaterial) -> vo
 			field.block(bounds, mat == oak or mat == walnut)
 	if DisplayServer.get_name() == "headless":
 		return
+	if OS.has_feature("mobile"):
+		preload("res://static_room.gd").bake(room, room.extent, floor_mat)
 	var volume := field.bake(SUN)
 	for material: ShaderMaterial in surfaces:
 		material.set_shader_parameter("field", volume)

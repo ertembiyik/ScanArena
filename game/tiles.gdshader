@@ -7,12 +7,14 @@ uniform sampler2D measured : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D grain : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 floor_tint : source_color = vec4(0.86,0.84,0.78,1.0);
 uniform sampler2D cover : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform sampler2D contact : hint_default_white, filter_linear_mipmap, repeat_disable;
 uniform vec2 room_size = vec2(1.0);
 uniform sampler2D rock : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D relief : filter_linear_mipmap_anisotropic,repeat_enable;
 
 void vertex() {
 	surface_world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
+	reflected_position = project_floor(surface_world.xz);
 	surface_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
@@ -42,13 +44,14 @@ void fragment() {
 	float mottle = texture(rock,p.yx/31.7).g;
 	stone *= 0.50+fine.g*1.56+mottle*0.7;
 	stone *= (1.0-0.50*joint)*(1.0-0.71*occ);
+	stone *= texture(contact, at).r;
 	float rough = clamp(0.19+0.39*(bump.b-0.5)+joint*0.53+0.13*occ,0.13,0.85);
 	vec2 slope = (bump.rg-0.5)*0.45 + 0.10*joint*sign(fract(uv)-0.5)*line;
 	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX)*vec3(slope.x,0.,slope.y));
 	float grazing = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),5.);
 	float glaze = (0.065+0.91*grazing)*(1.0-rough)*(1.0-joint);
 	ALBEDO = stone*(1.0-glaze);
-	EMISSION = indirect(ALBEDO) + mirrored(SCREEN_UV,slope*0.032,rough*6.0)*glaze;
+	EMISSION = indirect(ALBEDO) + mirrored(slope*0.032,rough*6.0)*glaze;
 	ROUGHNESS = rough;
 	SPECULAR = 0.14;
 }

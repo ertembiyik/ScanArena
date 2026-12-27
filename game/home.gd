@@ -30,6 +30,10 @@ func _ready() -> void:
 	_bake_room()
 	if _mirror:
 		add_child(_mirror)
+	if OS.has_feature("mobile"):
+		var excluded := shell_parts.duplicate()
+		excluded[roof] = roof.transform
+		preload("res://static_room.gd").batch(self, excluded)
 	_spawns()
 	if not starts.is_empty():
 		routes.generate(self)
@@ -86,6 +90,13 @@ func _shell() -> void:
 		if minf(minf(p.x, p.y), minf(extent.x - p.x, extent.y - p.y)) < 0.75:
 			continue
 		furnish(Vector3(p.x, 13.95, p.y), Vector3(r.size.x, 27.9, r.size.y), PLASTER)
+		if OS.has_feature("mobile"):
+			var occluder := OccluderInstance3D.new()
+			var box_shape := BoxOccluder3D.new()
+			box_shape.size = Vector3(r.size.x, 27.9, r.size.y) * 0.98
+			occluder.occluder = box_shape
+			occluder.position = Vector3(p.x, 13.95, p.y)
+			add_child(occluder)
 		if layout.has_curtains(r):
 			_curtain(r)
 		box(Vector3(p.x, 0.54, p.y), Vector3(r.size.x + 0.24, 1.08, r.size.y + 0.24), SAND)

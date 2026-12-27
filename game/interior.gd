@@ -189,9 +189,10 @@ func rounded(pos: Vector3, size: Vector3, color: Color, radius: float) -> MeshIn
 
 func _bevel(size: Vector3, radius: float) -> ArrayMesh:
 	var block := BoxMesh.new()
-	block.subdivide_width = 9
-	block.subdivide_depth = 9
-	block.subdivide_height = 9
+	var steps := 4 if OS.has_feature("mobile") else 5
+	block.subdivide_width = steps * 2 - 1
+	block.subdivide_depth = steps * 2 - 1
+	block.subdivide_height = steps * 2 - 1
 	var arrays := block.get_mesh_arrays()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -199,12 +200,10 @@ func _bevel(size: Vector3, radius: float) -> ArrayMesh:
 	radius = minf(radius, half[half.min_axis_index()] * 0.99)
 	var inner := half - Vector3.ONE * radius
 	for i in vertices.size():
-		var p := vertices[i]
-		# Keep interior vertices for cloth deformation, with three rings per bevel.
-		var edge := (p * 5.0).clampf(-1, 1) * inner
-		var normal := (
-			(p.sign() * (p.abs() * 10.0 - Vector3.ONE * 2.0).max(Vector3.ZERO)).normalized()
-		)
+		var p := vertices[i] * steps
+		# Keep the same interior grid for cloth while using fewer bevel rings on mobile.
+		var edge := p.clampf(-1, 1) * inner
+		var normal := (p.sign() * (p.abs() - Vector3.ONE).max(Vector3.ZERO)).normalized()
 		vertices[i] = edge + normal * radius
 		normals[i] = normal
 	arrays[Mesh.ARRAY_VERTEX] = vertices

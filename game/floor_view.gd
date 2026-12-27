@@ -1,5 +1,6 @@
 extends Node
 
+var interval := 1
 var _surfaces: Array[ShaderMaterial]
 var _view := SubViewport.new()
 var _lens := Camera3D.new()
@@ -13,7 +14,7 @@ func _init(surfaces: Array[ShaderMaterial]) -> void:
 	_view.positional_shadow_atlas_size = 0
 	_view.use_hdr_2d = true
 	add_child(_view)
-	_lens.cull_mask = 1
+	_lens.cull_mask = 1 | 2
 	_view.add_child(_lens)
 
 
@@ -41,9 +42,14 @@ func _process(_dt: float) -> void:
 		return
 	# Floor reflections include players, which advance once per physics tick.
 	var tick := Engine.get_physics_frames()
-	if OS.has_feature("mobile") and tick == _last_tick:
+	if OS.has_feature("mobile") and _last_tick >= 0 and tick - _last_tick < interval:
 		return
 	_last_tick = tick
+	var projection := (
+		camera.get_camera_projection() * Projection(camera.global_transform.affine_inverse())
+	)
+	for surface in _surfaces:
+		surface.set_shader_parameter("reflection_projection", projection)
 	var rect := viewport.get_visible_rect()
 	var width := 456 if OS.has_feature("mobile") else 896
 	_view.size = Vector2i(width, maxi(1, roundi(width / rect.size.aspect())))

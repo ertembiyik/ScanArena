@@ -35,6 +35,8 @@ func _ready() -> void:
 	_courtyard()
 	var walls := preload("res://room_light.gd").bake(extent, obstacles, floor_mat)
 	Daylight.finish(self, floor_mat, walls)
+	if OS.has_feature("mobile"):
+		preload("res://static_room.gd").batch(self, {})
 	routes.generate(self)
 
 

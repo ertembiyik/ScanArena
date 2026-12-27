@@ -44,6 +44,7 @@ func ball(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 
 func tube(pos: Vector3, radius: float, height: float, color: Color, taper := 1.0) -> MeshInstance3D:
 	var mesh := CylinderMesh.new()
+	mesh.rings = 0
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius * taper
 	mesh.height = height
