@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/hero.jpg" width="960" alt="A miniature 2v2 match on the living room floor, with stairs up to the furniture.">
+  <img src=".github/assets/hero.jpg" width="960" alt="Your room. Your arena. An iPhone showing a 2v2 match beside the sofa.">
 </p>
 
 <h1 align="center">ScanArena</h1>
@@ -32,7 +32,7 @@ Choose **Explore** to walk around on your own.
 Open [game](game) in Godot 4.8 and press **F5** to play the villa. You only need a LiDAR iPhone to scan your own room.
 
 <p align="center">
-  <img src=".github/assets/villa.jpg" width="960" alt="The demo villa with a jump pad by the sofa and stairs beside the TV cabinet.">
+  <img src=".github/assets/villa.jpg" width="960" alt="The demo villa with a laptop and tennis racket on the sofa, a jump pad and miniature stairs.">
 </p>
 
 ## How it works
