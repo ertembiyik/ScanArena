@@ -11,6 +11,7 @@ const Daylight := preload("res://daylight.gd")
 const TILE := 1.0
 const CLEARANCE := 0.53
 var pickups: Node3D
+var reflections: Node
 var grid := AStarGrid2D.new()
 var extent := Vector2i.ZERO
 var obstacles: Array[AABB] = []

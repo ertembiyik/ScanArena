@@ -54,9 +54,17 @@ var look_start := Vector2.ZERO
 var dragging := false
 var scan_status := ""
 var scan_thread := Thread.new()
+var _eye := Runner.EYE
+var _eye_step := Vector3.ZERO
 
 
 func _ready() -> void:
+	if mobile:
+		# Keep the HUD native while limiting the 3D pass on high-density displays.
+		var window := get_window()
+		window.scaling_3d_scale = minf(
+			1.0, sqrt(2560000.0 / maxi(1, window.size.x * window.size.y))
+		)
 	add_child(arena)
 	add_child(arcade)
 	_roster(false)
@@ -149,6 +157,7 @@ func import_scan(path: String, play_after := false) -> void:
 
 
 func _exit_tree() -> void:
+	get_viewport().disable_3d = false
 	if review:
 		arena.free()
 	if scan_thread.is_started():
@@ -307,6 +316,9 @@ func _change(next: Phase) -> void:
 	arcade.visible = next in [Phase.PLAY, Phase.PAUSED, Phase.RESULT] and not exploring
 	glove.visible = arcade.visible and runners[0].charge > 0
 	arena.visible = next in [Phase.ENTRY, Phase.PLAY, Phase.PAUSED, Phase.RESULT]
+	get_viewport().disable_3d = not arena.visible and next != Phase.REVIEW
+	if arena.reflections:
+		arena.reflections.set_process(arena.visible and next != Phase.PAUSED)
 	if next == Phase.TITLE:
 		arcade.reset()
 		if arena.pickups:
@@ -627,6 +639,12 @@ func _look(delta: Vector2) -> void:
 	camera.rotation.x = clampf(camera.rotation.x - delta.y, -1.15, 1.15)
 
 
+func _process(_dt: float) -> void:
+	if mobile and phase == Phase.PLAY and runners[0].charge > 0 and not _eye_step.is_zero_approx():
+		var fraction := Engine.get_physics_interpolation_fraction()
+		camera.position = _eye - (runners[0].global_basis.inverse() * _eye_step) * (1.0 - fraction)
+
+
 func _physics_process(dt: float) -> void:
 	if phase == Phase.ENTRY:
 		if entry.advance(dt):
@@ -639,6 +657,10 @@ func _physics_process(dt: float) -> void:
 				who.sink(dt)
 	if phase != Phase.PLAY:
 		return
+	# Interpolate translation for display only. Aim and shots use the simulation pose.
+	if mobile and not _eye_step.is_zero_approx():
+		camera.position = _eye
+		_eye_step = Vector3.ZERO
 	chain_left -= dt
 	if not exploring:
 		remaining = maxf(0, remaining - dt)
@@ -699,7 +721,7 @@ func _physics_process(dt: float) -> void:
 	if remaining <= 0 or points.max() >= GOAL:
 		_change(Phase.RESULT)
 		Mix.local(arcade, Mix.SCORE, -8, 1.2 if points[0] > points[1] else 0.65)
-	hud.queue_redraw()
+	hud.refresh_play()
 
 
 func _separate_runners() -> void:
@@ -723,6 +745,7 @@ func _separate_runners() -> void:
 
 
 func _settle() -> void:
+	_eye_step = Vector3.ZERO
 	spring_velocity = 0
 	spring_offset = 0
 	camera.position = Runner.EYE
@@ -760,8 +783,11 @@ func _player(who: Runner, dt: float) -> void:
 			)
 		)
 	)
+	var previous_eye := camera.global_position
 	who.walk(who.basis * Vector3(move.x, 0, move.y), dt)
 	_motion(who, dt)
+	_eye = camera.position
+	_eye_step = camera.global_position - previous_eye
 	if exploring:
 		return
 	arcade.fire(self, dt)

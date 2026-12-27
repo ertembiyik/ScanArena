@@ -31,6 +31,8 @@ Select the **ScanArenaGame** scheme and your iPhone, then run. If Godot isn't on
 editor executable. The export script adds the Swift scanner and Metal shaders. Run it again after changing the
 game or scanner. The Xcode project in `build/` is generated.
 
+For performance testing, run `tools/export-ios --release` with the same IDs and use the Release configuration in Xcode.
+
 Choose **New Scan**. Start with the floor and move sideways around furniture. Tap **Next** to check the map from
 above. Pick a gap and tap **Rescan Spot**, or choose **Save & Explore** to check the jumps. A saved map includes
 [silent video of the room](PRIVACY.md).

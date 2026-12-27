@@ -3,6 +3,8 @@ extends Node
 var _surfaces: Array[ShaderMaterial]
 var _view := SubViewport.new()
 var _lens := Camera3D.new()
+var _active := false
+var _last_tick := -1
 
 
 func _init(surfaces: Array[ShaderMaterial]) -> void:
@@ -21,18 +23,28 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
-	var camera := get_viewport().get_camera_3d()
+	var viewport := get_viewport()
+	var camera := viewport.get_camera_3d()
 	var active: bool = (
-		get_parent().is_visible_in_tree()
+		not viewport.disable_3d
+		and get_parent().is_visible_in_tree()
 		and camera
 		and camera.projection == Camera3D.PROJECTION_PERSPECTIVE
 		and camera.global_position.y > 0
 	)
-	for surface in _surfaces:
-		surface.set_shader_parameter("reflecting", active)
+	if active != _active:
+		_active = active
+		_last_tick = -1
+		for surface in _surfaces:
+			surface.set_shader_parameter("reflecting", active)
 	if not active:
 		return
-	var rect := get_viewport().get_visible_rect()
+	# Floor reflections include players, which advance once per physics tick.
+	var tick := Engine.get_physics_frames()
+	if OS.has_feature("mobile") and tick == _last_tick:
+		return
+	_last_tick = tick
+	var rect := viewport.get_visible_rect()
 	var width := 456 if OS.has_feature("mobile") else 896
 	_view.size = Vector2i(width, maxi(1, roundi(width / rect.size.aspect())))
 	var pose := camera.global_transform

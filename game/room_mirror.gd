@@ -35,7 +35,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var src := get_viewport().get_camera_3d()
+	var viewport := get_viewport()
+	if viewport.disable_3d or not panel.is_visible_in_tree():
+		return
+	var src := viewport.get_camera_3d()
 	if not src or src.projection != Camera3D.PROJECTION_PERSPECTIVE:
 		panel.material_override = backing
 		return
@@ -47,11 +50,20 @@ func _process(_delta: float) -> void:
 	if not _in_view(src):
 		panel.material_override = backing
 		return
-	var aspect := get_viewport().get_visible_rect().size.aspect()
-	view.size = Vector2i(384, clampi(roundi(384 / aspect), 128, 512))
+	var aspect := viewport.get_visible_rect().size.aspect()
+	var resolution := Vector2i(384, clampi(roundi(384 / aspect), 128, 512))
 	var flip := Basis.from_scale(Vector3.ONE - face.normal.abs() * 2)
 	pose.origin -= face.normal * (2 * distance)
 	pose.basis = flip * pose.basis * Basis.from_scale(Vector3(-1, 1, 1))
+	if (
+		panel.material_override == silver
+		and view.size == resolution
+		and eye.global_transform.is_equal_approx(pose)
+		and eye.fov == src.fov
+		and eye.keep_aspect == src.keep_aspect
+	):
+		return
+	view.size = resolution
 	eye.global_transform = pose
 	eye.fov = src.fov
 	eye.keep_aspect = src.keep_aspect

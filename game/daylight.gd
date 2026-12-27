@@ -143,4 +143,5 @@ static func finish(room, floor_mat: ShaderMaterial, walls: ShaderMaterial) -> vo
 	for material: ShaderMaterial in surfaces:
 		material.set_shader_parameter("field", volume)
 		material.set_shader_parameter("volume_size", field.span)
-	room.add_child(preload("res://floor_view.gd").new(planes))
+	room.reflections = preload("res://floor_view.gd").new(planes)
+	room.add_child(room.reflections)

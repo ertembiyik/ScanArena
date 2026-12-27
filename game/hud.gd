@@ -8,6 +8,7 @@ const HONEY := Color("ffce37")
 const WHITE := Color("fff9e8")
 var game
 var splash := ColorRect.new()
+var _last_play: Array = []
 
 
 func _ready() -> void:
@@ -256,6 +257,39 @@ func _title() -> void:
 	_words(
 		tips, Vector2(x, size.y - 51), 20, HONEY if not game.scan_status.is_empty() else WHITE, 3
 	)
+
+
+func refresh_play() -> void:
+	var player = game.runners[0]
+	var a = game.arcade
+	var state := [
+		game.stick_id,
+		game.origin,
+		game.stick,
+		game.notice if game.notice_left > 0 else "",
+		player.charge,
+		player.shield > 0,
+		player.return_in,
+		game.heal_flash,
+		game.blink,
+		game.feedback,
+		game.points[0],
+		game.points[1],
+		ceili(game.remaining),
+		a.ready_in,
+		a.ammo,
+		a.rounds[a.ammo],
+		a.refill[a.ammo],
+		a.trigger,
+		a.hit > 0,
+		a.locked,
+		a.automatic,
+		a.target_slot,
+	]
+	# A targeted opponent's health bar tracks its projected position.
+	if a.target_slot > 0 or state != _last_play:
+		_last_play = state
+		queue_redraw()
 
 
 func _play() -> void:
