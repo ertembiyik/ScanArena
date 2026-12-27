@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+godot=${GODOT:-godot}
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+
+check() {
+    "$godot" --headless --path game "$@" 2>&1 | tee "$log"
+    if grep -Eq 'SCRIPT ERROR:|ERROR:' "$log"; then
+        exit 1
+    fi
+}
+
+check --import
+for script in game/check*.gd; do
+    case "$script" in
+        game/check_daylight.gd|game/check_layout.gd) continue ;;
+    esac
+    echo "Running $script"
+    check --fixed-fps 60 --script "${script#game/}"
+done

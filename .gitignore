@@ -1,0 +1,47 @@
+# Tuist / Xcode
+*.xcodeproj
+*.xcworkspace
+Derived/
+DerivedData/
+.build/
+Tuist/.build/
+xcuserdata/
+*.xcresult
+
+.DS_Store
+.claude/worktrees/
+build/
+
+# A contributor's own signing team and bundle id
+/ios/xcconfigs/Local.xcconfig
+
+# Third-party checkouts and scan data
+vendor/
+scans/
+
+# Device captures and signing material
+maps/
+camera-*.mov
+camera-*.jsonl
+camera-*.json
+camera-*.error.txt
+cover.jpg
+splat.ply
+.godot/
+.godot_editor/
+export_credentials.cfg
+view-*.jpg
+mesh.bin
+classes.bin
+points3D.ply
+transforms.json
+*.p12
+*.mobileprovision
+*.ipa
+*.xcarchive/
+.env
+.env.*
+*.blend
+*.blend[0-9]
+__pycache__/
+.ruff_cache/

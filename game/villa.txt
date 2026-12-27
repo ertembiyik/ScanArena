@@ -1,0 +1,17 @@
+{
+  "back_wall": 37.9,
+  "bench_top": 4.6,
+  "ceiling": 28.5,
+  "chaise_front": 18.1,
+  "coffee_height": 3.1,
+  "console_front": 4.9,
+  "counter_top": 8.5,
+  "island_front": 102.7,
+  "island_top": 10.9,
+  "kitchen_wall": 134.5,
+  "sofa_front": 28.0,
+  "sofa_height": 3.9,
+  "stair_foot": 46.3,
+  "table_top": 7.5,
+  "tv_wall": 0.2
+}

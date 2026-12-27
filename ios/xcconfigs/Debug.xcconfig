@@ -1,0 +1,7 @@
+#include "Common.xcconfig"
+
+BUNDLE_ID = com.ertembiyik.scanarena.dev
+BUNDLE_DISPLAY_NAME = ScanArena Dev
+
+// Your own team and bundle id for running on a device (git-ignored).
+#include? "Local.xcconfig"

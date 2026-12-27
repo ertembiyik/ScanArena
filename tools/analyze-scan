@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+scan="$(cd "${1:?Supply a scan directory}" && pwd)"
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+swiftc -O -swift-version 6 -parse-as-library "$root/ios/Features/ScanCaptureKit/Sources/ScanRecognition.swift" \
+    "$root/ios/Game/ScanVision.swift" -o "$out/ScanVision"
+"$out/ScanVision" "$scan"

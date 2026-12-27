@@ -1,0 +1,31 @@
+#!/bin/zsh
+# Pulls scans off the connected iPhone and trains a splat from one with msplat.
+# Usage: tools/train-scan [scan-name] [iterations]   (default: newest scan, 7000 iterations)
+set -euo pipefail
+
+root=${0:A:h:h}
+device=${SCAN_DEVICE:?Set SCAN_DEVICE to the identifier of your paired iPhone}
+bundle=${SCAN_BUNDLE:-com.ertembiyik.scanarena.dev}
+trainer=$root/vendor/msplat/build/msplat
+
+mkdir -p $root/scans
+xcrun devicectl device copy from --device $device --domain-type appDataContainer --domain-identifier $bundle \
+    --source Documents/scans --destination $root/scans >/dev/null
+
+scan=${1:-$(ls -1 $root/scans | grep -v '^_' | sort | tail -1)}
+iterations=${2:-7000}
+input=$root/scans/$scan
+output=$input/out
+mkdir -p $output
+
+print "Scan: $scan — $(ls $input/images | wc -l | tr -d ' ') frames"
+# --keep-crs keeps ARKit's metric world frame so the splat lines up with mesh.bin.
+# Densification is off: it drives msplat to NaN on these scans, and the LiDAR points already start dense.
+time $trainer $input -n $iterations --sh-degree 0 --num-downscales 0 --refine-every 1000000 --keep-crs \
+    --eval --test-every 10 -o $output/splat.ply | tail -3
+ls -lh $output/splat.ply
+
+# The Play tab loads splat.ply from next to the scan's mesh.
+xcrun devicectl device copy to --device $device --domain-type appDataContainer --domain-identifier $bundle \
+    --source $output/splat.ply --destination Documents/scans/$scan/splat.ply >/dev/null
+print "Pushed splat to the phone: Documents/scans/$scan/splat.ply"

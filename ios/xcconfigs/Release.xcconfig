@@ -1,0 +1,6 @@
+#include "Common.xcconfig"
+
+BUNDLE_ID = com.ertembiyik.scanarena
+BUNDLE_DISPLAY_NAME = ScanArena
+
+#include? "Local.xcconfig"
