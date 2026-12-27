@@ -303,16 +303,7 @@ func furnish(home) -> void:
 		var at: Vector3 = item.position
 		match item.kind:
 			"laptop":
-				var start: int = home.get_child_count()
-				home.laptop(at)
-				home.box(at + Vector3(0, 0.15, -0.6), Vector3(1.12, 0.02, 0.62), Color("495767"))
-				for i in range(start, home.get_child_count()):
-					var part: Node3D = home.get_child(i)
-					part.position = at + (part.position - at).rotated(Vector3.UP, item.yaw)
-					part.rotate_y(item.yaw)
-					if part.mesh is BoxMesh and part.mesh.size.x > 2:
-						part.material_override = _panel(part.mesh.size.y > 1)
-				home.contact(at, 3.1, 2.1, 0.55, item.yaw)
+				home.laptop(at, item.yaw)
 			"vessel":
 				var radius: float = item.radius
 				var color: Color = item.color.lightened(0.05)
@@ -332,25 +323,6 @@ func furnish(home) -> void:
 				pillow.rotate(item.back, 0.11)
 			"throw":
 				_throw(home, item)
-
-
-func _panel(screen: bool) -> StandardMaterial3D:
-	var image := Image.create_empty(256, 128, false, Image.FORMAT_RGB8)
-	image.fill(Color("1d2537") if screen else Color("647484"))
-	if screen:
-		for i in 11:
-			var ink := Color("7ab8dd") if i % 3 else Color("efb688")
-			image.fill_rect(Rect2i(19 + i % 3 * 6, 12 + 10 * i, 48 + (47 * i) % 142, 4), ink)
-	else:
-		for x in 12:
-			for y in 5:
-				image.fill_rect(Rect2i(4 + x * 21, 4 + y * 25, 17, 20), Color("152030"))
-	image.generate_mipmaps()
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = ImageTexture.create_from_image(image)
-	material.uv1_scale = Vector3(3, 2, 1)
-	material.roughness = 0.5
-	return material
 
 
 func _throw(home, item: Dictionary) -> void:

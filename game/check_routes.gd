@@ -15,6 +15,7 @@ func run() -> void:
 	root.add_child(arena)
 	await exercise(arena)
 	await _test_spring(arena)
+	await _test_cushion_props(arena)
 	arena.free()
 	var game := Game.new()
 	root.add_child(game)
@@ -244,3 +245,27 @@ func _test_spring(arena: Villa) -> void:
 		failures += 1
 		push_error("Cushion stored energy too long")
 	actor.queue_free()
+
+
+func _test_cushion_props(arena: Villa) -> void:
+	var props: Array[Node3D] = []
+	for bounds in arena.cushions:
+		var pad := arena.cushions[bounds]
+		if pad.material_override.get_shader_parameter("loaded_seat"):
+			props.append(pad.get_child(0))
+			arena.compress(bounds.get_center(), 1.0)
+	if props.size() != 2:
+		failures += 1
+		push_error("Expected a laptop and a racket on the sofa")
+	for frame in 26:
+		await process_frame
+		for prop in props:
+			var pad := prop.get_parent() as MeshInstance3D
+			var top := pad.to_global(Vector3.UP * pad.get_aabb().end.y)
+			if (
+				not is_equal_approx(prop.global_position.y, top.y)
+				or not prop.global_basis.get_scale().is_equal_approx(Vector3.ONE)
+			):
+				failures += 1
+				push_error("Prop detached or stretched during compression")
+				return

@@ -213,12 +213,15 @@ func _bevel(size: Vector3, radius: float) -> ArrayMesh:
 	return mesh
 
 
-func rail(start: Vector3, end: Vector3, width: float, color: Color) -> void:
+func rail(start: Vector3, end: Vector3, width: float, color: Color) -> MeshInstance3D:
 	var bar := box((start + end) * 0.5, Vector3(width, width, start.distance_to(end)), color)
 	bar.look_at(end, Vector3.RIGHT if (end - start).normalized().abs().y > 0.999 else Vector3.UP)
+	return bar
 
 
-func contact(pos: Vector3, width: float, depth: float, softness := 2.2, yaw := 0.0) -> void:
+func contact(
+	pos: Vector3, width: float, depth: float, softness := 2.2, yaw := 0.0
+) -> MeshInstance3D:
 	var shade := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(width, depth) + Vector2.ONE * softness * 2
@@ -231,6 +234,7 @@ func contact(pos: Vector3, width: float, depth: float, softness := 2.2, yaw := 0
 	shade.rotation.y = yaw
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(shade)
+	return shade
 
 
 func vessel(base: Vector3, size: float, color: Color) -> void:
@@ -249,11 +253,43 @@ func hoop(pos: Vector3, radius: float, thickness: float, color: Color) -> MeshIn
 	return piece(mesh, pos, color)
 
 
-func laptop(at: Vector3) -> void:
-	rounded(at + Vector3.UP * 0.07, Vector3(3.1, 0.14, 2.1), IRON, 0.06)
-	box(at + Vector3(0, 0.15, 0.35), Vector3(2.8, 0.02, 1.15), Color("526070"))
-	rounded(at + Vector3(0, 1.05, 1.28), Vector3(3.1, 1.95, 0.12), IRON, 0.05).rotation.x = 0.26
-	box(at + Vector3(0, 1.06, 1.2), Vector3(2.9, 1.7, 0.025), Color("7294ab")).rotation.x = 0.26
+func laptop(at: Vector3, yaw := 0.0) -> Node3D:
+	var computer := Node3D.new()
+	add_child(computer)
+	var base := rounded(Vector3.UP * 0.07, Vector3(3.1, 0.14, 2.1), IRON, 0.06)
+	var keys := box(Vector3(0, 0.15, 0.35), Vector3(2.8, 0.02, 1.15), IRON)
+	keys.material_override = _panel(false)
+	var trackpad := box(Vector3(0, 0.15, -0.6), Vector3(1.12, 0.02, 0.62), Color("495767"))
+	var lid := rounded(Vector3(0, 1.05, 1.28), Vector3(3.1, 1.95, 0.12), IRON, 0.05)
+	lid.rotation.x = 0.26
+	var screen := box(Vector3(0, 1.06, 1.2), Vector3(2.9, 1.7, 0.025), IRON)
+	screen.rotation.x = lid.rotation.x
+	screen.material_override = _panel(true)
+	for item in [base, keys, trackpad, lid, screen]:
+		item.reparent(computer, false)
+	contact(Vector3.ZERO, 3.1, 2.1, 0.55).reparent(computer, false)
+	computer.position = at
+	computer.rotation.y = yaw
+	return computer
+
+
+func _panel(screen: bool) -> StandardMaterial3D:
+	var image := Image.create_empty(256, 128, false, Image.FORMAT_RGB8)
+	image.fill(Color("1d2537") if screen else Color("647484"))
+	if screen:
+		for i in 11:
+			var ink := Color("7ab8dd") if i % 3 else Color("efb688")
+			image.fill_rect(Rect2i(19 + i % 3 * 6, 12 + 10 * i, 48 + (47 * i) % 142, 4), ink)
+	else:
+		for x in 12:
+			for y in 5:
+				image.fill_rect(Rect2i(4 + x * 21, 4 + y * 25, 17, 20), Color("152030"))
+	image.generate_mipmaps()
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = ImageTexture.create_from_image(image)
+	material.uv1_scale = Vector3(3, 2, 1)
+	material.roughness = 0.5
+	return material
 
 
 func _plant(at: Vector3, height: float) -> void:

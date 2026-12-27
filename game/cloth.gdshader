@@ -6,6 +6,7 @@ uniform sampler2D relief : filter_linear_mipmap_anisotropic,repeat_enable;
 uniform bool pillow = false;
 uniform bool quilt = false;
 uniform bool seat = false;
+uniform bool loaded_seat = false;
 uniform vec3 drape;
 uniform vec4 dye : source_color;
 uniform vec3 half_size;
@@ -56,6 +57,10 @@ void vertex() {
 		NORMAL=normalize(NORMAL + vec3(unit.x*0.12,0.,unit.z*0.14)*abs(NORMAL.y));
 	}
 	VERTEX += NORMAL * 0.095 * dot(abs(NORMAL),arc.yzx * arc.zxy);
+	// A rigid object presses the crown down to the pad's support plane.
+	if (loaded_seat && local.y > 0.0) {
+		VERTEX.y = local.y;
+	}
 	NORMAL = normalize(NORMAL + 0.20 * unit + 0.44 * side * vec3(curve.z,0.0,curve.x) * dot(curve,NORMAL));
 }
 

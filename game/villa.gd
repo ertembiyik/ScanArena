@@ -126,18 +126,63 @@ func _lounge() -> void:
 			0.03
 		)
 	rounded(Vector3(41, seat + 0.34, 20.4), Vector3(5.6, 0.69, 4.1), SAND, 0.32)
-	contact(Vector3(39, seat, 25), 3, 2, 0.94)
-	laptop(Vector3(39, seat, 25))
+	_on_cushion(laptop(Vector3(39, seat, 25)))
 	solid(Vector3(39, seat + 1, 26.1), Vector3(3.1, 2, 0.55))
 	solid(Vector3(41, seat + 0.34, 20.4), Vector3(5.6, 0.69, 4.1))
-	hoop(Vector3(32, seat + 0.15, 30.9), 1.28, 0.09, IRON).scale.x = 1.35
-	rail(Vector3(30.3, seat + 0.15, 30.9), Vector3(26.6, seat + 0.15, 30.9), 0.25, NAVY)
-	ball(Vector3(30.5, seat + 0.38, 30.6), Vector3.ONE * 0.76, Color("d7ed33"))
+	_on_cushion(_racket(Vector3(33.8, seat, 31.25)))
 	_wall_decor()
 	_coffee()
 	for i in 3:
 		var base := Vector3(22 + i * 2.8, [21.0, 19.0, 22.0][i], 18 + i % 2 * 3.0)
 		_pendant(base, [1.55, 2.1, 1.28][i])
+
+
+func _on_cushion(prop: Node3D) -> void:
+	for bounds in cushions:
+		if bounds.has_point(prop.position):
+			var pad := cushions[bounds]
+			pad.material_override.set_shader_parameter("loaded_seat", true)
+			prop.reparent(pad)
+			# Follow the cushion's compression without stretching rigid parts.
+			prop.set_disable_scale(true)
+			return
+	push_error("No cushion under prop at %s" % prop.position)
+
+
+func _racket(at: Vector3) -> Node3D:
+	var racket := Node3D.new()
+	add_child(racket)
+	var rim := hoop(Vector3.UP * 0.12, 1.19, 0.12, IRON)
+	rim.scale.x = 1.28
+	rim.reparent(racket, false)
+	var strings := MultiMesh.new()
+	strings.transform_format = MultiMesh.TRANSFORM_3D
+	strings.mesh = BoxMesh.new()
+	strings.instance_count = 30
+	for i in 15:
+		var offset := (i - 7) / 8.0
+		var chord := 2.3 * sqrt(1.0 - offset * offset)
+		var across := Basis.from_scale(Vector3(chord * 1.28, 0.018, 0.018))
+		var along := Basis.from_scale(Vector3(0.018, 0.018, chord))
+		var z := offset * 1.15
+		strings.set_instance_transform(i, Transform3D(across, Vector3(0, 0.12, z)))
+		strings.set_instance_transform(i + 15, Transform3D(along, Vector3(z * 1.28, 0.12, 0)))
+	var net := MultiMeshInstance3D.new()
+	net.multimesh = strings
+	net.material_override = paint(SAND)
+	racket.add_child(net)
+	for side in [-1, 1]:
+		var joint := Vector3(-1.23, 0.12, side * 0.69)
+		rail(joint, Vector3(-2.6, 0.12, 0), 0.15, IRON).reparent(racket, false)
+	var grip := rounded(Vector3(-3.48, 0.15, 0), Vector3(2.05, 0.3, 0.34), NAVY, 0.11)
+	grip.reparent(racket, false)
+	var tennis_ball := ball(Vector3(-0.48, 0.47, 0.16), Vector3.ONE * 0.68, Color("d7ed33"))
+	tennis_ball.reparent(racket, false)
+	contact(Vector3.ZERO, 1.96, 1.44, 1.0).reparent(racket, false)
+	contact(Vector3(-3.4, 0, 0), 1.96, 0.24, 0.32).reparent(racket, false)
+	racket.position = at
+	racket.rotation.y = -0.48
+	return racket
 
 
 func _wall_decor() -> void:
