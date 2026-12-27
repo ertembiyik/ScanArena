@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="RUNNING.md"><img src=".github/assets/chips/platforms.svg" alt="iPhone and Mac"></a>
+  <a href="RUNNING.md"><img src=".github/assets/chips/platforms.svg" alt="iOS and macOS"></a>
   <a href="https://github.com/ertembiyik/ScanArena/actions/workflows/game.yml"><img src="https://github.com/ertembiyik/ScanArena/actions/workflows/game.yml/badge.svg?branch=main" alt="Game checks"></a>
   <a href="LICENSE"><img src=".github/assets/chips/license.svg" alt="Apache License 2.0"></a>
 </p>
